@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concordia – Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+  <link rel="stylesheet" href="concordia.css" />
+  <style>
+    /* ── Hero ── */
+    .hero {
+      height: 180px;
+      background: linear-gradient(135deg, #b8b89a 0%, #e0a84e 35%, #e06030 65%, #b02020 100%);
+      position: relative; flex-shrink: 0;
+    }
+    .hero__edit-btn {
+      position: absolute; top: 14px; right: 14px;
+      display: flex; align-items: center; gap: 6px;
+      padding: 7px 13px;
+      background: rgba(255,255,255,.85); backdrop-filter: blur(6px);
+      border: none; border-radius: var(--radius-sm);
+      font-family: 'Inter', sans-serif; font-size: .77rem; font-weight: 600;
+      color: var(--color-text); cursor: pointer;
+      opacity: 0; pointer-events: none; transition: opacity .2s;
+    }
+    .hero__edit-btn .material-icons-round { font-size: 14px; }
+    .hero:hover .hero__edit-btn { opacity: 1; pointer-events: all; }
+
+    /* ── Gradient Editor ── */
+    .gradient-editor {
+      display: none; align-items: center; gap: 20px; flex-wrap: wrap;
+      padding: 13px 24px;
+      background: var(--color-surface); border-bottom: 1px solid var(--color-border);
+    }
+    .gradient-editor.open { display: flex; }
+    .gradient-editor label {
+      display: flex; align-items: center; gap: 8px;
+      font-size: .78rem; font-weight: 500; color: var(--color-muted);
+    }
+    .gradient-editor input[type="color"] {
+      width: 30px; height: 30px;
+      border: 2px solid var(--color-border); border-radius: 6px;
+      padding: 2px; cursor: pointer; background: none;
+    }
+    .gradient-editor select {
+      font-family: 'Inter', sans-serif; font-size: .78rem; font-weight: 500;
+      border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+      padding: 6px 10px; background: var(--color-surface); color: var(--color-text); cursor: pointer;
+    }
+    .gradient-editor__done {
+      margin-left: auto; background: none;
+      border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+      padding: 6px 14px; font-family: 'Inter', sans-serif;
+      font-size: .78rem; font-weight: 500; color: var(--color-muted); cursor: pointer;
+      transition: border-color .15s, color .15s;
+    }
+    .gradient-editor__done:hover { border-color: var(--color-primary); color: var(--color-primary); }
+
+    /* ── Dashboard grid ── */
+    .dashboard {
+      display: grid; grid-template-columns: 1fr 400px; gap: 20px; padding: 24px;
+    }
+
+    /* ── Schedule cards ── */
+    .schedule-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 28px; }
+    .schedule-card {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius); padding: 14px;
+      display: flex; flex-direction: column; gap: 10px;
+      animation: fadeUp .3s ease both; transition: box-shadow .2s, transform .2s;
+    }
+    .schedule-card:nth-child(1){animation-delay:.05s} .schedule-card:nth-child(2){animation-delay:.10s} .schedule-card:nth-child(3){animation-delay:.15s}
+    .schedule-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,.08); transform: translateY(-2px); }
+    .schedule-card__time { display: flex; align-items: center; gap: 6px; font-size: .78rem; font-weight: 600; }
+    .schedule-card__time .material-icons-round { font-size: 14px; color: var(--color-muted); }
+    .schedule-card__course { font-size: .78rem; font-weight: 400; color: var(--color-muted); line-height: 1.5; flex: 1; }
+    .schedule-card__location {
+      display: flex; align-items: center; gap: 5px;
+      font-size: .73rem; font-weight: 500; color: var(--color-primary);
+      border-top: 1px solid var(--color-border); padding-top: 10px; margin-top: auto;
+    }
+    .schedule-card__location .material-icons-round { font-size: 13px; }
+
+    /* ── Deadlines ── */
+    .deadline-list { list-style: none; }
+    .deadline-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 13px 16px; border-bottom: 1px solid var(--color-border);
+      transition: background .15s; cursor: default;
+    }
+    .deadline-item:last-child { border-bottom: none; }
+    .deadline-item:hover { background: #fafafa; }
+    .deadline-item:hover .hover-label .badge     { opacity: 0; }
+    .deadline-item:hover .hover-label .view-link { opacity: 1; }
+    .deadline-item__info h3 { font-size: .83rem; font-weight: 500; }
+    .deadline-item__info p  { font-size: .73rem; font-weight: 400; color: var(--color-muted); margin-top: 2px; }
+
+    /* ── Alerts ── */
+    .alerts-card { padding: 18px; }
+    .alerts__group-label {
+      font-size: .69rem; font-weight: 600; color: var(--color-muted);
+      text-transform: uppercase; letter-spacing: .06em; padding: 0 12px; margin-bottom: 6px;
+    }
+    .alert-list { list-style: none; }
+    .alert-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: var(--radius-sm);
+      transition: background .15s; cursor: default; animation: fadeUp .3s ease both;
+    }
+    .alert-item:nth-child(1){animation-delay:.05s} .alert-item:nth-child(2){animation-delay:.10s} .alert-item:nth-child(3){animation-delay:.15s}
+    .alert-item:hover { background: var(--color-primary-soft); }
+    .alert-item:hover .hover-label .badge     { opacity: 0; }
+    .alert-item:hover .hover-label .view-link { opacity: 1; }
+    .alert-item__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--color-primary); flex-shrink: 0; }
+    .alert-item__text { font-size: .81rem; font-weight: 400; flex: 1; }
+
+    /* ── Academic Standing ── */
+    .academic-card { padding: 18px; }
+    .academic-card h2 { font-size: .93rem; font-weight: 600; margin-bottom: 14px; }
+    .academic-card__status {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--badge-green-bg); color: var(--badge-green-fg);
+      font-size: .74rem; font-weight: 600; padding: 4px 11px; border-radius: 20px; margin-bottom: 12px;
+    }
+    .academic-card__status .material-icons-round { font-size: 13px; }
+    .academic-card__desc { font-size: .81rem; color: var(--color-muted); line-height: 1.6; margin-bottom: 10px; }
+    .academic-card__stat { font-size: .81rem; margin-bottom: 4px; }
+    .academic-card__stat strong { font-weight: 600; }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="sidebar__logo" href="concordia-home.html">
+      Concordia
+      <span class="material-icons-round" aria-hidden="true">chevron_left</span>
+    </a>
+    <ul class="sidebar__nav" role="list">
+      <li><a href="concordia-home.html" aria-current="page"><span class="material-icons-round" aria-hidden="true">home</span>Home</a></li>
+      <li><a href="concordia-courses.html"><span class="material-icons-round" aria-hidden="true">menu_book</span>My Courses</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">calendar_today</span>My Schedule</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">task_alt</span>Tasks &amp; Submissions</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">bar_chart</span>My Grades</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">credit_card</span>My Finances</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">chat_bubble_outline</span>Messages</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">info</span>Resources</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">person</span>Profile</a></li>
+    </ul>
+    <ul class="sidebar__footer" role="list">
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">settings</span>Settings</a></li>
+      <li><a href="#" class="logout"><span class="material-icons-round" aria-hidden="true">logout</span>Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content" role="main">
+
+    <header class="topbar">
+      <div class="topbar__avatar" aria-hidden="true">S</div>
+      <div class="topbar__greeting">
+        <h1>Good morning, Stephan</h1>
+        <p>Winter 2026, B.Eng</p>
+      </div>
+      <div class="topbar__search" role="search">
+        <button class="search-toggle" id="searchToggle" aria-label="Open search" aria-expanded="false">
+          <span class="material-icons-round" aria-hidden="true">search</span>
+        </button>
+        <div class="search-box" id="searchBox">
+          <span class="material-icons-round" aria-hidden="true">search</span>
+          <input type="search" id="searchInput" placeholder="Search courses, deadlines…" autocomplete="off" aria-label="Search" />
+        </div>
+        <div class="search-results" id="searchResults" role="listbox"></div>
+      </div>
+      <button class="topbar__notifications" aria-label="Notifications">
+        <span class="material-icons-round" aria-hidden="true">notifications</span>
+      </button>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero" id="hero" aria-label="Banner">
+      <button class="hero__edit-btn" id="editBannerBtn">
+        <span class="material-icons-round" aria-hidden="true">edit</span>
+        Edit banner
+      </button>
+    </section>
+
+    <!-- Gradient Editor -->
+    <div class="gradient-editor" id="gradientEditor">
+      <label>Start      <input type="color" id="c1" value="#b8b89a" /></label>
+      <label>Mid-left   <input type="color" id="c2" value="#e0a84e" /></label>
+      <label>Mid-right  <input type="color" id="c3" value="#e06030" /></label>
+      <label>End        <input type="color" id="c4" value="#b02020" /></label>
+      <label>
+        Direction
+        <select id="gradientDir">
+          <option value="135deg">Diagonal ↘</option>
+          <option value="90deg">Horizontal →</option>
+          <option value="180deg">Vertical ↓</option>
+          <option value="45deg">Diagonal ↗</option>
+        </select>
+      </label>
+      <button class="gradient-editor__done" id="gradientDoneBtn">Done</button>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="dashboard">
+
+      <!-- LEFT -->
+      <div>
+        <section aria-labelledby="schedule-heading">
+          <div class="section-header">
+            <h2 id="schedule-heading">Today's schedule</h2>
+          </div>
+          <div class="schedule-grid">
+            <article class="schedule-card">
+              <div class="schedule-card__time"><span class="material-icons-round" aria-hidden="true">schedule</span><time>09:00 – 10:15</time></div>
+              <p class="schedule-card__course">DESN 510 · Introduction to User Experience Design</p>
+              <div class="schedule-card__location"><span class="material-icons-round" aria-hidden="true">location_on</span>EV Building, Room 3.201</div>
+            </article>
+            <article class="schedule-card">
+              <div class="schedule-card__time"><span class="material-icons-round" aria-hidden="true">schedule</span><time>09:00 – 10:15</time></div>
+              <p class="schedule-card__course">HCI 520 · Human-Computer Interaction</p>
+              <div class="schedule-card__location"><span class="material-icons-round" aria-hidden="true">location_on</span>EV Building, Room 3.201</div>
+            </article>
+            <article class="schedule-card">
+              <div class="schedule-card__time"><span class="material-icons-round" aria-hidden="true">schedule</span><time>09:00 – 10:15</time></div>
+              <p class="schedule-card__course">IA 530 · Information Architecture</p>
+              <div class="schedule-card__location"><span class="material-icons-round" aria-hidden="true">location_on</span>EV Building, Room 3.201</div>
+            </article>
+          </div>
+        </section>
+
+        <section aria-labelledby="deadlines-heading">
+          <div class="section-header">
+            <h2 id="deadlines-heading">Upcoming deadlines</h2>
+            <button class="btn-ghost">View all</button>
+          </div>
+          <div class="card">
+            <ul class="deadline-list">
+              <li class="deadline-item">
+                <div class="deadline-item__info"><h3>Assignment 2: Interview Plan</h3><p>DESN 510: Class 04</p></div>
+                <div class="hover-label">
+                  <span class="badge badge--yellow">Due in 3 days</span>
+                  <a href="#" class="view-link" data-tray="tray-assignment">View</a>
+                </div>
+              </li>
+              <li class="deadline-item">
+                <div class="deadline-item__info"><h3>Tuition payment due</h3><p>Student Accounts</p></div>
+                <div class="hover-label">
+                  <span class="badge badge--red">Due now</span>
+                  <a href="#" class="view-link" data-tray="tray-deadline">View</a>
+                </div>
+              </li>
+              <li class="deadline-item">
+                <div class="deadline-item__info"><h3>Submit ID verification documents</h3><p>Main Campus</p></div>
+                <div class="hover-label">
+                  <span class="badge badge--blue">Due in 2 weeks</span>
+                  <a href="#" class="view-link" data-tray="tray-deadline">View</a>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <section class="card alerts-card" aria-labelledby="alerts-heading">
+          <div class="section-header">
+            <h2 id="alerts-heading">Alerts</h2>
+            <button class="btn-ghost">View all</button>
+          </div>
+          <p class="alerts__group-label">Today</p>
+          <ul class="alert-list">
+            <li class="alert-item">
+              <div class="alert-item__dot" aria-hidden="true"></div>
+              <span class="alert-item__text">Tuition payment is due now!</span>
+              <div class="hover-label">
+                <span class="badge badge--purple">Finances</span>
+                <a href="#" class="view-link" data-tray="tray-deadline">View</a>
+              </div>
+            </li>
+            <li class="alert-item">
+              <div class="alert-item__dot" aria-hidden="true"></div>
+              <span class="alert-item__text">Assignment submission missing</span>
+              <div class="hover-label">
+                <span class="badge badge--yellow">Academics</span>
+                <a href="#" class="view-link" data-tray="tray-assignment">View</a>
+              </div>
+            </li>
+            <li class="alert-item">
+              <div class="alert-item__dot" aria-hidden="true"></div>
+              <span class="alert-item__text">ID card ready for pickup</span>
+              <div class="hover-label">
+                <span class="badge badge--green">Services</span>
+                <a href="#" class="view-link" data-tray="tray-deadline">View</a>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="card academic-card" aria-labelledby="academic-heading">
+          <h2 id="academic-heading">Academic standing</h2>
+          <div class="academic-card__status">
+            <span class="material-icons-round" aria-hidden="true">star</span>Excellent
+          </div>
+          <p class="academic-card__desc">You are meeting the academic requirements for your program.</p>
+          <p class="academic-card__stat">Current term GPA: <strong>3.7</strong></p>
+          <p class="academic-card__stat">Credits completed this term: <strong>12/15</strong></p>
+          <button class="btn-secondary">View grades</button>
+        </section>
+      </div>
+
+    </div><!-- /dashboard -->
+  </div><!-- /main-content -->
+
+  <!-- TRAY BACKDROP -->
+  <div class="tray-backdrop" id="tray-backdrop" aria-hidden="true"></div>
+
+  <!-- TRAY: Assignment -->
+  <aside class="tray" id="tray-assignment" role="dialog" aria-modal="true" aria-labelledby="tray-assignment-title">
+    <div class="tray__header">
+      <div class="tray__header-text">
+        <h2 class="tray__title" id="tray-assignment-title">Assignment 2: Interview Plan</h2>
+      </div>
+      <button class="tray__close" aria-label="Close"><span class="material-icons-round">close</span></button>
+    </div>
+    <div class="tray__body">
+      <div class="tray__meta">
+        <p class="tray__meta-row">Course: <a href="concordia-course-detail.html">DESN 510</a></p>
+        <p class="tray__meta-row">Class: <a href="concordia-course-detail.html">User Research Methods</a></p>
+        <p class="tray__meta-row">Due Date: <a href="#">Mar 15, 2026 · 11:59 PM</a></p>
+      </div>
+      <hr class="tray__divider" />
+      <div class="tray__desc">
+        <p>In this assignment, you are required to create an interview plan based on the research methods discussed in class. Review Chapter 3: Research Fundamentals and prepare three interview questions for in-class discussion. Your submission should include:</p>
+        <ul>
+          <li>A brief introduction explaining the purpose of the interview</li>
+          <li>The three prepared interview questions</li>
+          <li>Any notes or context necessary to conduct the interviews effectively</li>
+        </ul>
+      </div>
+      <div class="tray__desc">
+        <p>Upload your completed assignment as a PDF before the deadline: Mar 15, 2026 · 11:59 PM. Late submissions may incur a penalty according to course policy. Ensure your file follows the naming convention: Lastname_Assignment2.pdf.</p>
+      </div>
+      <hr class="tray__divider" />
+    </div>
+    <div class="tray__footer">
+      <button class="btn-primary">Submit Assignment</button>
+    </div>
+  </aside>
+
+  <!-- TRAY: Deadline / Exam -->
+  <aside class="tray" id="tray-deadline" role="dialog" aria-modal="true" aria-labelledby="tray-deadline-title">
+    <div class="tray__header">
+      <div class="tray__header-text">
+        <h2 class="tray__title" id="tray-deadline-title">Midterm exam: COMP 248</h2>
+        <span class="badge badge--yellow">Academics</span>
+      </div>
+      <button class="tray__close" aria-label="Close"><span class="material-icons-round">close</span></button>
+    </div>
+    <div class="tray__body">
+      <div class="tray__meta">
+        <p class="tray__meta-row">Date &amp; Time: <a href="#">Mar 10, 2026 | 10:00 AM – 12:00 PM</a></p>
+        <p class="tray__meta-row">Location: <a href="#">EV 1.301</a></p>
+        <p class="tray__meta-row">Department: <a href="#">Computer Science</a></p>
+      </div>
+      <hr class="tray__divider" />
+      <div class="tray__desc">
+        <p>Please arrive 15 minutes early. Bring your student ID and all allowed materials. Ensure you are familiar with the exam format. The exam covers chapters 1–5 of COMP 248 lecture notes.</p>
+      </div>
+      <hr class="tray__divider" />
+    </div>
+    <div class="tray__footer">
+      <button class="btn-primary">View Course</button>
+    </div>
+  </aside>
+
+  <script src="concordia.js"></script>
+  <script>
+    /* Gradient editor */
+    const hero = document.getElementById('hero');
+    const gradientEditor = document.getElementById('gradientEditor');
+    const colorIds = ['c1','c2','c3','c4'];
+    const stops    = ['0%','35%','65%','100%'];
+    const updateGradient = () => {
+      const dir = document.getElementById('gradientDir').value;
+      const cols = colorIds.map((id,i) => `${document.getElementById(id).value} ${stops[i]}`).join(', ');
+      hero.style.background = `linear-gradient(${dir}, ${cols})`;
+    };
+    document.getElementById('editBannerBtn').addEventListener('click', () => gradientEditor.classList.toggle('open'));
+    document.getElementById('gradientDoneBtn').addEventListener('click', () => gradientEditor.classList.remove('open'));
+    colorIds.forEach(id => document.getElementById(id).addEventListener('input', updateGradient));
+    document.getElementById('gradientDir').addEventListener('change', updateGradient);
+  </script>
+</body>
+</html>

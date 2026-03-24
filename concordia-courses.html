@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concordia – My Courses</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+  <link rel="stylesheet" href="concordia.css" />
+  <style>
+    /* ── Page layout ── */
+    .page-content { padding: 28px 28px 40px; flex: 1; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; }
+    .page-header h1 { font-size: 1.25rem; font-weight: 700; }
+
+    /* ── Term groups ── */
+    .term-group { margin-bottom: 32px; }
+    .term-group__label { font-size: .8rem; font-weight: 600; color: var(--color-muted); margin-bottom: 14px; }
+    .term-group--current .course-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 14px; }
+    .term-group--past    .course-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 14px; }
+
+    /* ── Course card ── */
+    .course-card {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius); padding: 18px;
+      display: flex; flex-direction: column; gap: 12px;
+      cursor: pointer; text-decoration: none; color: inherit;
+      animation: fadeUp .3s ease both;
+      transition: box-shadow .2s, transform .2s, border-color .2s;
+    }
+    .course-card:nth-child(1){animation-delay:.04s} .course-card:nth-child(2){animation-delay:.08s}
+    .course-card:nth-child(3){animation-delay:.12s} .course-card:nth-child(4){animation-delay:.16s}
+    .course-card:nth-child(5){animation-delay:.20s} .course-card:nth-child(6){animation-delay:.24s}
+    .course-card:nth-child(7){animation-delay:.28s}
+    .course-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,.09); transform: translateY(-2px); border-color: #d1d5db; }
+
+    .course-card__header { display: flex; align-items: flex-start; gap: 13px; }
+    .course-avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; }
+    .course-card__meta { flex: 1; min-width: 0; }
+    .course-card__name { font-size: .88rem; font-weight: 600; line-height: 1.4; margin-bottom: 3px; }
+    .course-card__term { font-size: .74rem; font-weight: 400; color: var(--color-muted); }
+
+    .course-card__instructor { font-size: .78rem; font-weight: 400; color: var(--color-muted); }
+    .course-card__instructor a { color: var(--color-primary); font-weight: 500; text-decoration: none; }
+    .course-card__instructor a:hover { text-decoration: underline; }
+
+    .course-card__next {
+      display: flex; align-items: center; gap: 6px;
+      font-size: .75rem; font-weight: 400; color: var(--color-muted);
+      border-top: 1px solid var(--color-border); padding-top: 12px; margin-top: auto;
+    }
+    .course-card__next .material-icons-round { font-size: 15px; flex-shrink: 0; }
+    .course-card__next a { color: var(--color-primary); font-weight: 500; text-decoration: none; }
+    .course-card__next a:hover { text-decoration: underline; }
+
+    /* ── Add Course modal ── */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.35); backdrop-filter: blur(2px);
+      z-index: 100; place-items: center;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--color-surface); border-radius: var(--radius);
+      padding: 28px; width: 440px; max-width: calc(100vw - 48px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.18); animation: fadeUp .2s ease;
+    }
+    .modal__header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+    .modal__header h2 { font-size: 1rem; font-weight: 700; }
+    .modal__close {
+      background: none; border: none; cursor: pointer;
+      width: 32px; height: 32px; border-radius: var(--radius-sm);
+      display: grid; place-items: center; color: var(--color-muted);
+      transition: background .15s, color .15s;
+    }
+    .modal__close:hover { background: var(--color-primary-soft); color: var(--color-primary); }
+    .modal__close .material-icons-round { font-size: 20px; }
+    .modal__field { margin-bottom: 16px; }
+    .modal__field label { display: block; font-size: .78rem; font-weight: 600; margin-bottom: 6px; }
+    .modal__field input, .modal__field select {
+      width: 100%; font-family: 'Inter', sans-serif; font-size: .83rem;
+      color: var(--color-text); background: var(--color-surface);
+      border: 1px solid var(--color-border); border-radius: var(--radius-sm);
+      padding: 9px 12px; outline: none; transition: border-color .15s;
+    }
+    .modal__field input:focus, .modal__field select:focus { border-color: var(--color-primary); }
+    .modal__actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="sidebar__logo" href="concordia-home.html">
+      Concordia
+      <span class="material-icons-round" aria-hidden="true">chevron_left</span>
+    </a>
+    <ul class="sidebar__nav" role="list">
+      <li><a href="concordia-home.html"><span class="material-icons-round" aria-hidden="true">home</span>Home</a></li>
+      <li><a href="concordia-courses.html" aria-current="page"><span class="material-icons-round" aria-hidden="true">menu_book</span>My Courses</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">calendar_today</span>My Schedule</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">task_alt</span>Tasks &amp; Submissions</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">bar_chart</span>My Grades</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">credit_card</span>My Finances</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">chat_bubble_outline</span>Messages</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">info</span>Resources</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">person</span>Profile</a></li>
+    </ul>
+    <ul class="sidebar__footer" role="list">
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">settings</span>Settings</a></li>
+      <li><a href="#" class="logout"><span class="material-icons-round" aria-hidden="true">logout</span>Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content" role="main">
+    <header class="topbar">
+      <div class="topbar__avatar" aria-hidden="true">S</div>
+      <div class="topbar__greeting">
+        <h1>Good morning, Stephan</h1>
+        <p>Winter 2026, B.Eng</p>
+      </div>
+      <div class="topbar__search" role="search">
+        <button class="search-toggle" id="searchToggle" aria-label="Open search" aria-expanded="false">
+          <span class="material-icons-round" aria-hidden="true">search</span>
+        </button>
+        <div class="search-box" id="searchBox">
+          <span class="material-icons-round" aria-hidden="true">search</span>
+          <input type="search" id="searchInput" placeholder="Search courses, instructors…" autocomplete="off" aria-label="Search" />
+        </div>
+        <div class="search-results" id="searchResults" role="listbox"></div>
+      </div>
+      <button class="topbar__notifications" aria-label="Notifications">
+        <span class="material-icons-round" aria-hidden="true">notifications</span>
+      </button>
+    </header>
+
+    <main class="page-content">
+      <div class="page-header">
+        <h1>Courses</h1>
+        <button class="btn-primary" id="addCourseBtn">
+          <span class="material-icons-round" aria-hidden="true">add</span>Add Course
+        </button>
+      </div>
+
+      <!-- This term -->
+      <div class="term-group term-group--current">
+        <p class="term-group__label">This term</p>
+        <div class="course-grid">
+
+          <a class="course-card" href="concordia-course-detail.html">
+            <div class="course-card__header">
+              <svg class="course-avatar" viewBox="0 0 40 40"><defs><radialGradient id="ga" cx="30%" cy="30%"><stop offset="0%" stop-color="#93c5fd"/><stop offset="100%" stop-color="#3b82f6"/></radialGradient></defs><circle cx="20" cy="20" r="20" fill="url(#ga)"/></svg>
+              <div class="course-card__meta">
+                <p class="course-card__name">DESN 510 · Introduction to User Experience Design</p>
+                <p class="course-card__term">Winter 2026</p>
+              </div>
+            </div>
+            <p class="course-card__instructor">Instructor: <a href="concordia-course-detail.html">Prof. Lisa Chen</a></p>
+            <div class="course-card__next">
+              <span class="material-icons-round" aria-hidden="true">info</span>
+              Next class: Tue, Mar 12 · <a href="concordia-course-detail.html">User Research Methods</a>
+            </div>
+          </a>
+
+          <a class="course-card" href="#">
+            <div class="course-card__header">
+              <svg class="course-avatar" viewBox="0 0 40 40"><defs><radialGradient id="gb" cx="30%" cy="30%"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f97316"/></radialGradient></defs><circle cx="20" cy="20" r="20" fill="url(#gb)"/></svg>
+              <div class="course-card__meta">
+                <p class="course-card__name">HCI 520 · Human-Computer Interaction</p>
+                <p class="course-card__term">Winter 2026</p>
+              </div>
+            </div>
+            <p class="course-card__instructor">Instructor: <a href="#">Dr. Ajay Patel</a></p>
+            <div class="course-card__next">
+              <span class="material-icons-round" aria-hidden="true">info</span>
+              Next class: Wed, Mar 13 · <a href="#">Interaction Design Workshop</a>
+            </div>
+          </a>
+
+          <a class="course-card" href="#">
+            <div class="course-card__header">
+              <svg class="course-avatar" viewBox="0 0 40 40"><defs><radialGradient id="gc" cx="30%" cy="30%"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#94a3b8"/></radialGradient></defs><circle cx="20" cy="20" r="20" fill="url(#gc)"/></svg>
+              <div class="course-card__meta">
+                <p class="course-card__name">IA 530 · Information Architecture</p>
+                <p class="course-card__term">Winter 2026</p>
+              </div>
+            </div>
+            <p class="course-card__instructor">Instructor: <a href="#">Prof. Sarah Wong</a></p>
+            <div class="course-card__next">
+              <span class="material-icons-round" aria-hidden="true">info</span>
+              Next class: Thu, Mar 14 · <a href="#">Card Sorting Exercise</a>
+            </div>
+          </a>
+
+        </div>
+      </div>
+
+      <!-- Summer 2025 -->
+      <div class="term-group term-group--past">
+        <p class="term-group__label">Summer 2025</p>
+        <div class="course-grid">
+
+          <a class="course-card" href="#">
+            <div class="course-card__header">
+              <svg class="course-avatar" viewBox="0 0 40 40"><defs><radialGradient id="gd" cx="30%" cy="30%"><stop offset="0%" stop-color="#c4b5fd"/><stop offset="100%" stop-color="#8b5cf6"/></radialGradient></defs><circle cx="20" cy="20" r="20" fill="url(#gd)"/></svg>
+              <div class="course-card__meta">
+                <p class="course-card__name">DTS 540 · Design Thinking Studio</p>
+                <p class="course-card__term">Fall 2025</p>
+              </div>
+            </div>
+            <p class="course-card__instructor">Instructor: <a href="#">Prof. Michael Alvarez</a></p>
+          </a>
+
+          <a class="course-card" href="#">
+            <div class="course-card__header">
+              <svg class="course-avatar" viewBox="0 0 40 40"><defs><radialGradient id="ge" cx="30%" cy="30%"><stop offset="0%" stop-color="#bfdbfe"/><stop offset="100%" stop-color="#60a5fa"/></radialGradient></defs><circle cx="20" cy="20" r="20" fill="url(#ge)"/></svg>
+              <div class="course-card__meta">
+                <p class="course-card__name">VC 550 · Visual Communication Fundamentals</p>
+                <p class="course-card__term">Fall 2025</p>
+              </div>
+            </div>
+            <p class="course-card__instructor">Instructor: <a href="#">Prof. Michael Alvarez</a></p>
+          </a>
+
+          <a class="course-card" href="#">
+            <div class="course-card__header">
+              <svg class="course-avatar" viewBox="0 0 40 40"><defs><radialGradient id="gf" cx="30%" cy="30%"><stop offset="0%" stop-color="#fca5a5"/><stop offset="100%" stop-color="#f472b6"/></radialGradient></defs><circle cx="20" cy="20" r="20" fill="url(#gf)"/></svg>
+              <div class="course-card__meta">
+                <p class="course-card__name">CPD 560 · Cognitive Psychology</p>
+                <p class="course-card__term">Summer 2025</p>
+              </div>
+            </div>
+            <p class="course-card__instructor">Instructor: <a href="#">Prof. Daniel Li</a></p>
+          </a>
+
+          <a class="course-card" href="#">
+            <div class="course-card__header">
+              <svg class="course-avatar" viewBox="0 0 40 40"><defs><radialGradient id="gg" cx="30%" cy="30%"><stop offset="0%" stop-color="#d1d5db"/><stop offset="100%" stop-color="#6b7280"/></radialGradient></defs><circle cx="20" cy="20" r="20" fill="url(#gg)"/></svg>
+              <div class="course-card__meta">
+                <p class="course-card__name">PT 570 · Prototyping &amp; Usability Testing</p>
+                <p class="course-card__term">Summer 2025</p>
+              </div>
+            </div>
+            <p class="course-card__instructor">Instructor: <a href="#">Dr. Emily Johnson</a></p>
+          </a>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add Course Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal__header">
+        <h2 id="modalTitle">Add a course</h2>
+        <button class="modal__close" id="modalClose" aria-label="Close">
+          <span class="material-icons-round">close</span>
+        </button>
+      </div>
+      <div class="modal__field"><label for="courseCode">Course code</label><input type="text" id="courseCode" placeholder="e.g. DESN 610" /></div>
+      <div class="modal__field"><label for="courseName">Course name</label><input type="text" id="courseName" placeholder="e.g. Advanced Interface Design" /></div>
+      <div class="modal__field">
+        <label for="courseTerm">Term</label>
+        <select id="courseTerm"><option value="">Select a term</option><option>Winter 2026</option><option>Summer 2026</option><option>Fall 2026</option></select>
+      </div>
+      <div class="modal__field"><label for="courseInstructor">Instructor</label><input type="text" id="courseInstructor" placeholder="e.g. Prof. Jane Smith" /></div>
+      <div class="modal__actions">
+        <button class="btn-ghost" id="modalCancel">Cancel</button>
+        <button class="btn-primary"><span class="material-icons-round" aria-hidden="true">add</span>Add course</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- No tray-backdrop needed here (no trays on this page) -->
+  <div id="tray-backdrop"></div>
+
+  <script src="concordia.js"></script>
+  <script>
+    const backdrop  = document.getElementById('modalBackdrop');
+    const openModal  = () => backdrop.classList.add('open');
+    const closeModal = () => backdrop.classList.remove('open');
+    document.getElementById('addCourseBtn').addEventListener('click', openModal);
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('modalCancel').addEventListener('click', closeModal);
+    backdrop.addEventListener('click', e => { if (e.target === backdrop) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  </script>
+</body>
+</html>

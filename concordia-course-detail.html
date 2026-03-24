@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Concordia – DESN 510</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet" />
+  <link rel="stylesheet" href="concordia.css" />
+  <style>
+    /* ── Page shell ── */
+    .page-content { flex: 1; overflow-y: auto; }
+
+    /* ── Breadcrumb ── */
+    .breadcrumb {
+      display: flex; align-items: center; gap: 6px;
+      padding: 14px 24px; font-size: .8rem; font-weight: 500;
+      background: var(--color-surface); border-bottom: 1px solid var(--color-border);
+    }
+    .breadcrumb a { color: var(--color-muted); text-decoration: none; transition: color .15s; }
+    .breadcrumb a:hover { color: var(--color-primary); }
+    .breadcrumb .material-icons-round { font-size: 14px; color: var(--color-border); }
+    .breadcrumb__current { color: var(--color-primary); font-weight: 600; }
+
+    /* ── Course hero ── */
+    .course-hero {
+      height: 160px;
+      background: linear-gradient(135deg, #bfdbfe 0%, #60a5fa 40%, #3b82f6 70%, #1d4ed8 100%);
+      position: relative; overflow: hidden; flex-shrink: 0;
+    }
+    .course-hero__watermark {
+      position: absolute; inset: 0;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 24px 32px;
+      padding: 18px 24px; overflow: hidden; pointer-events: none; user-select: none;
+    }
+    .course-hero__watermark span {
+      font-size: .7rem; font-weight: 500; color: rgba(255,255,255,.22); white-space: nowrap; letter-spacing: .04em;
+    }
+
+    /* ── Course info block ── */
+    .course-info { background: var(--color-surface); border-bottom: 1px solid var(--color-border); padding: 24px 28px; }
+    .course-info__title { font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+    .course-info__meta { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .course-info__meta-text { font-size: .8rem; font-weight: 400; color: var(--color-muted); }
+    .course-info__meta-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--color-border); }
+    .course-info__desc {
+      font-size: .84rem; font-weight: 400; color: var(--color-muted); line-height: 1.65;
+      margin: 14px 0; padding-top: 14px; border-top: 1px solid var(--color-border);
+    }
+    .course-info__details { display: flex; flex-direction: column; gap: 5px; padding: 14px 0; border-top: 1px solid var(--color-border); }
+    .course-info__detail { font-size: .82rem; color: var(--color-muted); }
+    .course-info__detail a { color: var(--color-primary); font-weight: 500; text-decoration: none; }
+    .course-info__detail a:hover { text-decoration: underline; }
+    .course-info__links { display: flex; flex-direction: column; gap: 5px; padding-top: 14px; border-top: 1px solid var(--color-border); }
+    .course-info__link { font-size: .82rem; color: var(--color-muted); display: flex; align-items: center; gap: 6px; }
+    .course-info__link a {
+      color: var(--color-primary); font-weight: 500; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 3px;
+    }
+    .course-info__link a:hover { text-decoration: underline; }
+    .course-info__link .material-icons-round { font-size: 14px; }
+
+    /* ── Tab bar ── */
+    .tab-bar {
+      display: flex; background: var(--color-surface);
+      border-bottom: 1px solid var(--color-border);
+      padding: 0 28px; position: sticky; top: 0; z-index: 10;
+    }
+    .tab-bar__tab {
+      padding: 13px 20px; font-size: .84rem; font-weight: 500;
+      color: var(--color-muted); border: none; background: none; cursor: pointer;
+      border-bottom: 2px solid transparent; margin-bottom: -1px;
+      font-family: 'Inter', sans-serif; transition: color .15s, border-color .15s;
+    }
+    .tab-bar__tab:hover { color: var(--color-text); }
+    .tab-bar__tab.active { color: var(--color-primary); border-bottom-color: var(--color-primary); font-weight: 600; }
+
+    /* ── Tab panels ── */
+    .tab-panel { display: none; padding: 24px 28px; }
+    .tab-panel.active { display: block; }
+
+    /* ── Accordion ── */
+    .accordion-item {
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius); margin-bottom: 10px; overflow: hidden;
+      animation: fadeUp .3s ease both;
+    }
+    .accordion-item:nth-child(1){animation-delay:.04s} .accordion-item:nth-child(2){animation-delay:.08s} .accordion-item:nth-child(3){animation-delay:.12s}
+
+    .accordion-item__header {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      padding: 16px 20px; cursor: pointer; gap: 12px; user-select: none;
+    }
+    .accordion-item__header:hover { background: #fafafa; }
+    .accordion-item__title-group { flex: 1; min-width: 0; }
+    .accordion-item__label-row { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+    .accordion-item__check { display: flex; align-items: center; color: var(--badge-green-fg); }
+    .accordion-item__check .material-icons-round { font-size: 16px; }
+    .accordion-item__title { font-size: .88rem; font-weight: 600; }
+    .accordion-item__date { font-size: .76rem; font-weight: 400; color: var(--color-muted); padding-left: 24px; }
+    .accordion-item--no-check .accordion-item__date { padding-left: 0; }
+    .accordion-item__chevron {
+      color: var(--color-muted); display: grid; place-items: center;
+      transition: transform .25s ease; flex-shrink: 0; margin-top: 2px;
+    }
+    .accordion-item__chevron .material-icons-round { font-size: 20px; }
+    .accordion-item.open .accordion-item__chevron { transform: rotate(180deg); }
+
+    .accordion-item__body { max-height: 0; overflow: hidden; opacity: 0; transition: max-height .3s ease, opacity .25s ease; }
+    .accordion-item.open .accordion-item__body { max-height: 600px; opacity: 1; }
+    .accordion-item__body-inner { padding: 0 20px 20px; border-top: 1px solid var(--color-border); }
+
+    .accordion-item__description {
+      font-size: .83rem; font-weight: 400; color: var(--color-muted);
+      line-height: 1.6; padding-top: 16px; margin-bottom: 18px;
+    }
+    .accordion-item__section-title { font-size: .82rem; font-weight: 700; color: var(--color-text); margin-bottom: 8px; }
+    .accordion-item__list { list-style: disc; padding-left: 18px; margin-bottom: 18px; }
+    .accordion-item__list li { font-size: .82rem; font-weight: 400; color: var(--color-muted); line-height: 1.6; margin-bottom: 4px; }
+
+    .accordion-item__assignment { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .accordion-item__assignment-info { display: flex; flex-direction: column; gap: 3px; }
+
+    /* ── Resources ── */
+    .resource-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .resource-item {
+      display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius); text-decoration: none; color: var(--color-text);
+      transition: box-shadow .2s, transform .15s; animation: fadeUp .3s ease both;
+    }
+    .resource-item:hover { box-shadow: 0 4px 14px rgba(0,0,0,.07); transform: translateY(-1px); }
+    .resource-item:nth-child(1){animation-delay:.04s} .resource-item:nth-child(2){animation-delay:.08s} .resource-item:nth-child(3){animation-delay:.12s}
+    .resource-item__icon {
+      width: 36px; height: 36px; border-radius: var(--radius-sm);
+      display: grid; place-items: center; flex-shrink: 0;
+      background: var(--color-primary-soft);
+    }
+    .resource-item__icon .material-icons-round { font-size: 18px; color: var(--color-primary); }
+    .resource-item__name { font-size: .84rem; font-weight: 500; flex: 1; }
+    .resource-item__type { font-size: .74rem; font-weight: 400; color: var(--color-muted); }
+    .resource-item__arrow .material-icons-round { font-size: 18px; color: var(--color-muted); }
+
+    /* ── Course reserve ── */
+    .reserve-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .reserve-item {
+      display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+      background: var(--color-surface); border: 1px solid var(--color-border);
+      border-radius: var(--radius); animation: fadeUp .3s ease both;
+    }
+    .reserve-item:nth-child(1){animation-delay:.04s} .reserve-item:nth-child(2){animation-delay:.08s} .reserve-item:nth-child(3){animation-delay:.12s}
+    .reserve-item__cover {
+      width: 42px; height: 56px; border-radius: 4px; flex-shrink: 0;
+      display: grid; place-items: center;
+      font-size: .6rem; font-weight: 700; text-align: center; color: #fff; line-height: 1.2;
+    }
+    .reserve-item__info { flex: 1; min-width: 0; }
+    .reserve-item__title { font-size: .84rem; font-weight: 600; margin-bottom: 3px; }
+    .reserve-item__author { font-size: .76rem; font-weight: 400; color: var(--color-muted); margin-bottom: 6px; }
+    .reserve-item__availability { font-size: .72rem; font-weight: 600; padding: 3px 8px; border-radius: 20px; }
+    .availability--available { background: var(--badge-green-bg); color: var(--badge-green-fg); }
+    .availability--limited   { background: var(--badge-yellow-bg); color: var(--badge-yellow-fg); }
+  </style>
+</head>
+<body>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" aria-label="Main navigation">
+    <a class="sidebar__logo" href="concordia-home.html">
+      Concordia
+      <span class="material-icons-round" aria-hidden="true">chevron_left</span>
+    </a>
+    <ul class="sidebar__nav" role="list">
+      <li><a href="concordia-home.html"><span class="material-icons-round" aria-hidden="true">home</span>Home</a></li>
+      <li><a href="concordia-courses.html" aria-current="page"><span class="material-icons-round" aria-hidden="true">menu_book</span>My Courses</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">calendar_today</span>My Schedule</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">task_alt</span>Tasks &amp; Submissions</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">bar_chart</span>My Grades</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">credit_card</span>My Finances</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">chat_bubble_outline</span>Messages</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">info</span>Resources</a></li>
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">person</span>Profile</a></li>
+    </ul>
+    <ul class="sidebar__footer" role="list">
+      <li><a href="#"><span class="material-icons-round" aria-hidden="true">settings</span>Settings</a></li>
+      <li><a href="#" class="logout"><span class="material-icons-round" aria-hidden="true">logout</span>Logout</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar__avatar" aria-hidden="true">S</div>
+      <div class="topbar__greeting">
+        <h1>Good morning, Stephan</h1>
+        <p>Winter 2026, B.Eng</p>
+      </div>
+      <div class="topbar__search" role="search">
+        <button class="search-toggle" id="searchToggle" aria-label="Open search" aria-expanded="false">
+          <span class="material-icons-round" aria-hidden="true">search</span>
+        </button>
+        <div class="search-box" id="searchBox">
+          <span class="material-icons-round" aria-hidden="true">search</span>
+          <input type="search" id="searchInput" placeholder="Search courses, deadlines…" autocomplete="off" aria-label="Search" />
+        </div>
+        <div class="search-results" id="searchResults" role="listbox"></div>
+      </div>
+      <button class="topbar__notifications" aria-label="Notifications">
+        <span class="material-icons-round" aria-hidden="true">notifications</span>
+      </button>
+    </header>
+
+    <div class="page-content">
+
+      <!-- Breadcrumb -->
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="concordia-courses.html">Courses</a>
+        <span class="material-icons-round" aria-hidden="true">chevron_right</span>
+        <span class="breadcrumb__current">Introduction to User Experience Design</span>
+      </nav>
+
+      <!-- Course Hero -->
+      <div class="course-hero" aria-hidden="true">
+        <div class="course-hero__watermark">
+          <span>Concordia</span><span>DESN 510</span><span>User Experience</span><span>Design</span>
+          <span>Research</span><span>Ideation</span><span>Prototyping</span><span>Concordia</span>
+          <span>HCI</span><span>Usability</span><span>Winter 2026</span><span>DESN 510</span>
+          <span>Design Thinking</span><span>Wireframes</span><span>Concordia</span><span>UX</span>
+          <span>Information</span><span>Architecture</span><span>DESN 510</span><span>Research</span>
+        </div>
+      </div>
+
+      <!-- Course Info -->
+      <div class="course-info">
+        <h1 class="course-info__title">DESN 510: Introduction to User Experience Design</h1>
+        <div class="course-info__meta">
+          <span class="course-info__meta-text">12 classes</span>
+          <div class="course-info__meta-dot" aria-hidden="true"></div>
+          <span class="course-info__meta-text">3 credits</span>
+          <span class="badge badge--green" style="margin-left:4px;">Ongoing</span>
+        </div>
+        <p class="course-info__desc">An overview of UX design principles, methods, and tools, focusing on human-centered problem solving through research, ideation, and prototyping.</p>
+        <div class="course-info__details">
+          <p class="course-info__detail">Instructor name: <a href="#">Prof. Lisa Chen</a></p>
+          <p class="course-info__detail">Term: <a href="#">Winter 2026</a></p>
+          <p class="course-info__detail">Type: In-person</p>
+        </div>
+        <div class="course-info__links">
+          <p class="course-info__link">Syllabus: <a href="#"><span class="material-icons-round" aria-hidden="true">link</span>Link</a></p>
+          <p class="course-info__link">External link: <a href="#"><span class="material-icons-round" aria-hidden="true">link</span>Link</a></p>
+        </div>
+      </div>
+
+      <!-- Tab Bar -->
+      <div class="tab-bar" role="tablist">
+        <button class="tab-bar__tab active" role="tab" aria-selected="true"  data-tab="schedule">Schedule</button>
+        <button class="tab-bar__tab"        role="tab" aria-selected="false" data-tab="resources">Resources</button>
+        <button class="tab-bar__tab"        role="tab" aria-selected="false" data-tab="reserve">Course reserve</button>
+      </div>
+
+      <!-- Tab: Schedule -->
+      <div class="tab-panel active" id="panel-schedule" role="tabpanel">
+        <div class="accordion" role="list">
+
+          <!-- Class 03 – upcoming, open by default -->
+          <div class="accordion-item open accordion-item--no-check" role="listitem">
+            <div class="accordion-item__header" aria-expanded="true">
+              <div class="accordion-item__title-group">
+                <div class="accordion-item__label-row">
+                  <span class="accordion-item__title">Class 03: User Research Methods</span>
+                </div>
+                <p class="accordion-item__date">Tue, Mar 12</p>
+                <span class="badge badge--blue" style="margin-top:8px;">Upcoming Assignment</span>
+              </div>
+              <div class="accordion-item__chevron" aria-hidden="true"><span class="material-icons-round">expand_more</span></div>
+            </div>
+            <div class="accordion-item__body">
+              <div class="accordion-item__body-inner">
+                <p class="accordion-item__description">Introduction to qualitative and quantitative research techniques used in human-centered design.</p>
+                <p class="accordion-item__section-title">Expected for this class</p>
+                <ul class="accordion-item__list">
+                  <li>Read Chapter 3: Research Fundamentals</li>
+                  <li>Prepare 3 interview questions for in-class discussion</li>
+                </ul>
+                <p class="accordion-item__section-title">Assignment</p>
+                <div class="accordion-item__assignment">
+                  <div class="accordion-item__assignment-info">
+                    <ul class="accordion-item__list" style="margin-bottom:4px;"><li>Assignment 2: Interview Plan</li></ul>
+                    <p style="font-size:.76rem;color:var(--color-muted);padding-left:18px;">Due Mar 15 · 11:59 PM</p>
+                  </div>
+                  <!-- data-tray wires this button to the tray -->
+                  <button class="btn-primary" data-tray="tray-assignment">View assignment</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Class 02 – today -->
+          <div class="accordion-item accordion-item--no-check" role="listitem">
+            <div class="accordion-item__header" aria-expanded="false">
+              <div class="accordion-item__title-group">
+                <div class="accordion-item__label-row">
+                  <span class="accordion-item__title">Class 02: User Research Methods</span>
+                </div>
+                <p class="accordion-item__date">Today</p>
+                <span class="badge badge--yellow" style="margin-top:8px;">Assignment due</span>
+              </div>
+              <div class="accordion-item__chevron" aria-hidden="true"><span class="material-icons-round">expand_more</span></div>
+            </div>
+            <div class="accordion-item__body">
+              <div class="accordion-item__body-inner">
+                <p class="accordion-item__description">In-depth look at participatory design techniques and how to synthesize findings from user interviews.</p>
+                <p class="accordion-item__section-title">Expected for this class</p>
+                <ul class="accordion-item__list">
+                  <li>Review your interview questions from Class 01</li>
+                  <li>Bring your field notes for group critique</li>
+                </ul>
+                <p class="accordion-item__section-title">Assignment</p>
+                <div class="accordion-item__assignment">
+                  <div class="accordion-item__assignment-info">
+                    <ul class="accordion-item__list" style="margin-bottom:4px;"><li>Assignment 1: User Personas</li></ul>
+                    <p style="font-size:.76rem;color:var(--color-muted);padding-left:18px;">Due Today · 11:59 PM</p>
+                  </div>
+                  <button class="btn-primary" data-tray="tray-assignment">View assignment</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Class 01 – completed -->
+          <div class="accordion-item" role="listitem">
+            <div class="accordion-item__header" aria-expanded="false">
+              <div class="accordion-item__title-group">
+                <div class="accordion-item__label-row">
+                  <div class="accordion-item__check" aria-label="Completed"><span class="material-icons-round">check</span></div>
+                  <span class="accordion-item__title">Class 01: User Research Methods</span>
+                </div>
+                <p class="accordion-item__date">Mon, Mar 8</p>
+                <span class="badge badge--green" style="margin-top:8px;">Assignment Submitted</span>
+              </div>
+              <div class="accordion-item__chevron" aria-hidden="true"><span class="material-icons-round">expand_more</span></div>
+            </div>
+            <div class="accordion-item__body">
+              <div class="accordion-item__body-inner">
+                <p class="accordion-item__description">Introduction to the course, overview of UX as a discipline, and first look at user-centered design thinking.</p>
+                <p class="accordion-item__section-title">Covered in class</p>
+                <ul class="accordion-item__list">
+                  <li>What is UX Design?</li>
+                  <li>Design thinking framework overview</li>
+                  <li>Intro to empathy mapping</li>
+                </ul>
+                <p class="accordion-item__section-title">Submitted assignment</p>
+                <div class="accordion-item__assignment">
+                  <div class="accordion-item__assignment-info">
+                    <ul class="accordion-item__list" style="margin-bottom:4px;"><li>Assignment 0: Design Diary</li></ul>
+                    <p style="font-size:.76rem;color:var(--color-muted);padding-left:18px;">Submitted Mar 8 · 10:42 PM</p>
+                  </div>
+                  <button class="btn-ghost">View submission</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div><!-- /schedule -->
+
+      <!-- Tab: Resources -->
+      <div class="tab-panel" id="panel-resources" role="tabpanel">
+        <ul class="resource-list">
+          <li><a href="#" class="resource-item">
+            <div class="resource-item__icon"><span class="material-icons-round">picture_as_pdf</span></div>
+            <div><p class="resource-item__name">Course Syllabus – Winter 2026</p><p class="resource-item__type">PDF · Updated Jan 6</p></div>
+            <div class="resource-item__arrow" style="margin-left:auto;"><span class="material-icons-round">arrow_outward</span></div>
+          </a></li>
+          <li><a href="#" class="resource-item">
+            <div class="resource-item__icon"><span class="material-icons-round">slideshow</span></div>
+            <div><p class="resource-item__name">Week 1 – Introduction to UX Slides</p><p class="resource-item__type">Slides · 24 pages</p></div>
+            <div class="resource-item__arrow" style="margin-left:auto;"><span class="material-icons-round">arrow_outward</span></div>
+          </a></li>
+          <li><a href="#" class="resource-item">
+            <div class="resource-item__icon"><span class="material-icons-round">link</span></div>
+            <div><p class="resource-item__name">Nielsen Norman Group – UX Research</p><p class="resource-item__type">External link</p></div>
+            <div class="resource-item__arrow" style="margin-left:auto;"><span class="material-icons-round">arrow_outward</span></div>
+          </a></li>
+        </ul>
+      </div>
+
+      <!-- Tab: Course Reserve -->
+      <div class="tab-panel" id="panel-reserve" role="tabpanel">
+        <ul class="reserve-list">
+          <li class="reserve-item">
+            <div class="reserve-item__cover" style="background:linear-gradient(135deg,#3b82f6,#1d4ed8);"><span>UX<br>Design</span></div>
+            <div class="reserve-item__info">
+              <p class="reserve-item__title">The Design of Everyday Things</p>
+              <p class="reserve-item__author">Don Norman · Basic Books, 2013</p>
+              <span class="reserve-item__availability availability--available">Available</span>
+            </div>
+            <button class="btn-ghost">Reserve</button>
+          </li>
+          <li class="reserve-item">
+            <div class="reserve-item__cover" style="background:linear-gradient(135deg,#f97316,#dc2626);"><span>UX<br>Research</span></div>
+            <div class="reserve-item__info">
+              <p class="reserve-item__title">Just Enough Research</p>
+              <p class="reserve-item__author">Erika Hall · A Book Apart, 2013</p>
+              <span class="reserve-item__availability availability--limited">2 copies left</span>
+            </div>
+            <button class="btn-ghost">Reserve</button>
+          </li>
+          <li class="reserve-item">
+            <div class="reserve-item__cover" style="background:linear-gradient(135deg,#8b5cf6,#6d28d9);"><span>HCI<br>Intro</span></div>
+            <div class="reserve-item__info">
+              <p class="reserve-item__title">Human-Computer Interaction: An Empirical Research Perspective</p>
+              <p class="reserve-item__author">I. Scott MacKenzie · Morgan Kaufmann, 2012</p>
+              <span class="reserve-item__availability availability--available">Available</span>
+            </div>
+            <button class="btn-ghost">Reserve</button>
+          </li>
+        </ul>
+      </div>
+
+    </div><!-- /page-content -->
+  </div><!-- /main-content -->
+
+  <!-- TRAY BACKDROP -->
+  <div class="tray-backdrop" id="tray-backdrop" aria-hidden="true"></div>
+
+  <!-- TRAY: Assignment (same content as Home) -->
+  <aside class="tray" id="tray-assignment" role="dialog" aria-modal="true" aria-labelledby="tray-assignment-title">
+    <div class="tray__header">
+      <div class="tray__header-text">
+        <h2 class="tray__title" id="tray-assignment-title">Assignment 2: Interview Plan</h2>
+      </div>
+      <button class="tray__close" aria-label="Close"><span class="material-icons-round">close</span></button>
+    </div>
+    <div class="tray__body">
+      <div class="tray__meta">
+        <p class="tray__meta-row">Course: <a href="concordia-course-detail.html">DESN 510</a></p>
+        <p class="tray__meta-row">Class: <a href="#">User Research Methods</a></p>
+        <p class="tray__meta-row">Due Date: <a href="#">Mar 15, 2026 · 11:59 PM</a></p>
+      </div>
+      <hr class="tray__divider" />
+      <div class="tray__desc">
+        <p>In this assignment, you are required to create an interview plan based on the research methods discussed in class. Review Chapter 3: Research Fundamentals and prepare three interview questions for in-class discussion. Your submission should include:</p>
+        <ul>
+          <li>A brief introduction explaining the purpose of the interview</li>
+          <li>The three prepared interview questions</li>
+          <li>Any notes or context necessary to conduct the interviews effectively</li>
+        </ul>
+      </div>
+      <div class="tray__desc">
+        <p>Upload your completed assignment as a PDF before the deadline: Mar 15, 2026 · 11:59 PM. Late submissions may incur a penalty according to course policy. Ensure your file follows the naming convention: Lastname_Assignment2.pdf.</p>
+      </div>
+      <hr class="tray__divider" />
+    </div>
+    <div class="tray__footer">
+      <button class="btn-primary">Submit Assignment</button>
+    </div>
+  </aside>
+
+  <script src="concordia.js"></script>
+  <script>
+    /* Tabs */
+    document.querySelectorAll('.tab-bar__tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab-bar__tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected','false'); });
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected','true');
+        document.getElementById(`panel-${tab.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    /* Accordion */
+    document.querySelectorAll('.accordion-item__header').forEach(header => {
+      header.addEventListener('click', () => {
+        const item   = header.closest('.accordion-item');
+        const isOpen = item.classList.contains('open');
+        document.querySelectorAll('.accordion-item').forEach(i => {
+          i.classList.remove('open');
+          i.querySelector('.accordion-item__header').setAttribute('aria-expanded','false');
+        });
+        if (!isOpen) { item.classList.add('open'); header.setAttribute('aria-expanded','true'); }
+      });
+    });
+  </script>
+</body>
+</html>
