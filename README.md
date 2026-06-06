@@ -6,6 +6,8 @@ This project explores the redesign of a university student portal system, inspir
 
 The focus was not just on improving UI, but on **re-architecting the experience into a unified, task-oriented system** that reduces cognitive load and enables efficient task completion.
 
+Check it out here: https://deepakb25.github.io/Concordia-Student-Dashboard/
+
 ---
 
 ## 🧩 Problem
